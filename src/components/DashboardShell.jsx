@@ -5,6 +5,7 @@ import CurrentWeatherCard from "./CurrentWeatherCard";
 import ForecastCard from "./ForecastCard";
 import PopularCitiesCard from "./PopularCitiesCard";
 import SidebarNav from "./SidebarNav";
+import SummaryChartCard from "./SummaryChartCard";
 import TopHeader from "./TopHeader";
 import WeatherMapCard from "./WeatherMapCard";
 
@@ -58,12 +59,8 @@ export default function DashboardShell() {
             {/* Section 6: 7-Day Forecast Card */}
             <ForecastCard />
 
-            {/* Section 7 placeholder: Summary Chart Card */}
-            <section className="lg:col-span-8 rounded-3xl glass-card p-6 min-h-[300px] flex items-center justify-center">
-              <p className="text-sm text-slate-300 text-center">
-                Summary Wave Chart Card (Section 7)
-              </p>
-            </section>
+            {/* Section 7: Summary Chart Card */}
+            <SummaryChartCard />
           </main>
         </div>
       </div>
