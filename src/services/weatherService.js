@@ -2,13 +2,68 @@ const OWM_BASE_URL = "https://api.openweathermap.org/data/2.5";
 const OWM_GEO_URL = "https://api.openweathermap.org/geo/1.0";
 const OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast";
 
-export const POPULAR_CITY_QUERIES = [
-  { id: "delhi", name: "Delhi", query: "Delhi,IN" },
-  { id: "mumbai", name: "Mumbai", query: "Mumbai,IN" },
-  { id: "hyderabad", name: "Hyderabad", query: "Hyderabad,IN" },
-  { id: "bangalore", name: "Bangalore", query: "Bengaluru,IN" },
-  { id: "kolkata", name: "Kolkata", query: "Kolkata,IN" },
-];
+export const COUNTRY_POPULAR_CITIES = {
+  BD: ["Dhaka", "Chittagong", "Sylhet", "Rajshahi", "Khulna"],
+  IN: ["Delhi", "Mumbai", "Hyderabad", "Bengaluru", "Kolkata"],
+  US: ["New York", "Los Angeles", "Chicago", "Miami", "Seattle"],
+  GB: ["London", "Manchester", "Birmingham", "Edinburgh", "Bristol"],
+  CA: ["Toronto", "Vancouver", "Montreal", "Calgary", "Ottawa"],
+  AU: ["Sydney", "Melbourne", "Brisbane", "Perth", "Adelaide"],
+  PK: ["Karachi", "Lahore", "Islamabad", "Peshawar", "Multan"],
+  AE: ["Dubai", "Abu Dhabi", "Sharjah", "Ajman", "Al Ain"],
+  SA: ["Riyadh", "Jeddah", "Mecca", "Medina", "Dammam"],
+  DE: ["Berlin", "Munich", "Hamburg", "Frankfurt", "Cologne"],
+  FR: ["Paris", "Lyon", "Marseille", "Toulouse", "Nice"],
+  JP: ["Tokyo", "Osaka", "Kyoto", "Yokohama", "Sapporo"],
+  SG: ["Singapore", "Jurong West", "Woodlands", "Tampines", "Punggol"],
+  MY: ["Kuala Lumpur", "George Town", "Johor Bahru", "Kota Kinabalu", "Ipoh"],
+  ID: ["Jakarta", "Surabaya", "Bandung", "Medan", "Denpasar"],
+  TR: ["Istanbul", "Ankara", "Izmir", "Antalya", "Bursa"],
+  BR: ["Sao Paulo", "Rio de Janeiro", "Brasilia", "Salvador", "Curitiba"],
+  IT: ["Rome", "Milan", "Naples", "Florence", "Venice"],
+  ES: ["Madrid", "Barcelona", "Valencia", "Seville", "Malaga"],
+  NL: ["Amsterdam", "Rotterdam", "The Hague", "Utrecht", "Eindhoven"],
+  KR: ["Seoul", "Busan", "Incheon", "Daegu", "Daejeon"],
+  CN: ["Beijing", "Shanghai", "Guangzhou", "Shenzhen", "Chengdu"],
+  NZ: ["Auckland", "Wellington", "Christchurch", "Hamilton", "Queenstown"],
+  NP: ["Kathmandu", "Pokhara", "Lalitpur", "Biratnagar", "Bharatpur"],
+  LK: ["Colombo", "Kandy", "Galle", "Jaffna", "Negombo"],
+  TH: ["Bangkok", "Chiang Mai", "Phuket", "Pattaya", "Hat Yai"],
+  VN: ["Ho Chi Minh City", "Hanoi", "Da Nang", "Hai Phong", "Can Tho"],
+  PH: ["Manila", "Cebu City", "Davao", "Quezon City", "Baguio"],
+  EG: ["Cairo", "Alexandria", "Giza", "Luxor", "Aswan"],
+  ZA: ["Johannesburg", "Cape Town", "Durban", "Pretoria", "Gqeberha"],
+  NG: ["Lagos", "Abuja", "Kano", "Ibadan", "Port Harcourt"],
+  KE: ["Nairobi", "Mombasa", "Kisumu", "Nakuru", "Eldoret"],
+  MX: ["Mexico City", "Guadalajara", "Monterrey", "Cancun", "Puebla"],
+  AR: ["Buenos Aires", "Cordoba", "Rosario", "Mendoza", "Mar del Plata"],
+  SE: ["Stockholm", "Gothenburg", "Malmo", "Uppsala", "Vasteras"],
+  CH: ["Zurich", "Geneva", "Basel", "Bern", "Lausanne"],
+  NO: ["Oslo", "Bergen", "Trondheim", "Stavanger", "Tromso"],
+  PL: ["Warsaw", "Krakow", "Gdansk", "Wroclaw", "Poznan"],
+  PT: ["Lisbon", "Porto", "Braga", "Coimbra", "Faro"],
+  IE: ["Dublin", "Cork", "Galway", "Limerick", "Waterford"],
+  QA: ["Doha", "Al Wakrah", "Al Khor", "Lusail", "Dukhan"],
+  OM: ["Muscat", "Salalah", "Sohar", "Nizwa", "Sur"],
+  KW: ["Kuwait City", "Hawalli", "Salmiya", "Al Ahmadi", "Jahra"],
+  BH: ["Manama", "Riffa", "Muharraq", "Isa Town", "Sitra"],
+};
+
+export const POPULAR_CITY_QUERIES = COUNTRY_POPULAR_CITIES.IN.map((city) => ({
+  id: city.toLowerCase(),
+  name: city === "Bengaluru" ? "Bangalore" : city,
+  query: `${city},IN`,
+}));
+
+export function getCountryDisplayName(countryCode) {
+  if (!countryCode) return "";
+  try {
+    const displayNames = new Intl.DisplayNames(["en"], { type: "region" });
+    return displayNames.of(countryCode.toUpperCase()) || countryCode;
+  } catch {
+    return countryCode;
+  }
+}
 
 function getApiKey() {
   const apiKey = process.env.NEXT_PUBLIC_WEATHER_API_KEY?.trim();
@@ -371,6 +426,63 @@ export async function fetchPopularCitiesWeather(
   return results
     .filter((res) => res.status === "fulfilled")
     .map((res) => res.value);
+}
+
+/**
+ * Fetches top 5 popular cities for a given country (curated list with /find fallback).
+ */
+export async function fetchPopularCitiesForLocation(
+  { country, lat, lon },
+  units = "metric",
+  signal
+) {
+  const code = country?.toUpperCase();
+  const curatedNames = code ? COUNTRY_POPULAR_CITIES[code] : null;
+
+  if (curatedNames?.length) {
+    const queries = curatedNames.map((cityName) => ({
+      id: `${code.toLowerCase()}-${cityName.toLowerCase().replace(/\s+/g, "-")}`,
+      name: cityName === "Bengaluru" ? "Bangalore" : cityName,
+      query: `${cityName},${code}`,
+    }));
+    const list = await fetchPopularCitiesWeather(queries, units, signal);
+    if (list.length > 0) return list;
+  }
+
+  if (typeof lat === "number" && typeof lon === "number") {
+    const apiKey = getApiKey();
+    const url = `${OWM_BASE_URL}/find?lat=${lat}&lon=${lon}&cnt=15&units=${units}&appid=${apiKey}`;
+    const data = await fetchJson(url, signal);
+    const seen = new Set();
+    const filtered = [];
+
+    for (const item of data?.list || []) {
+      if (code && item.sys?.country && item.sys.country !== code) continue;
+      const key = item.name?.toLowerCase();
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+
+      const { conditionType, conditionLabel } = mapOwmCondition(
+        item.weather?.[0]
+      );
+      filtered.push({
+        id: `${item.id || key}`,
+        name: item.name,
+        country: item.sys?.country || code || "",
+        conditionLabel,
+        conditionType,
+        temp: Math.round(item.main?.temp ?? 0),
+        lat: item.coord?.lat,
+        lon: item.coord?.lon,
+      });
+
+      if (filtered.length >= 5) break;
+    }
+
+    if (filtered.length > 0) return filtered;
+  }
+
+  return fetchPopularCitiesWeather(POPULAR_CITY_QUERIES, units, signal);
 }
 
 /**

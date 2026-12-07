@@ -98,17 +98,27 @@ export default function WeatherMapCard({
           className="absolute h-36 w-36 rounded-full bg-sky-500/10 blur-2xl"
         />
 
-        {/* Radar Rings + GPS Pin + Coordinate Pill */}
+        {/* Radar Rings + Interactive GPS Pin + Coordinate Pill */}
         <div className="relative z-10 flex flex-col items-center">
           <div className="relative flex items-center justify-center h-28 w-28 sm:h-32 sm:w-32 rounded-full border border-dashed border-sky-400/25 bg-sky-500/[0.04]">
-            <div className="flex items-center justify-center h-14 w-14 rounded-full bg-sky-500/15 border border-sky-400/30 shadow-[0_0_25px_rgba(56,189,248,0.28)]">
-              <div className="flex items-center justify-center h-9 w-9 rounded-full bg-sky-400/90 text-[#071124] shadow-md">
-                <MapPin className="h-4 w-4 fill-current" strokeWidth={2} aria-hidden="true" />
-              </div>
-            </div>
+            <button
+              type="button"
+              onClick={onUseCurrentLocation}
+              disabled={isLocating}
+              aria-label="Detect my current GPS location"
+              className="group flex items-center justify-center h-14 w-14 rounded-full bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 shadow-[0_0_25px_rgba(56,189,248,0.28)] transition-all hover:scale-105 active:scale-95 glass-focus cursor-pointer disabled:opacity-65"
+            >
+              <span className="flex items-center justify-center h-9 w-9 rounded-full bg-sky-400/90 group-hover:bg-sky-300 text-[#071124] shadow-md transition-colors">
+                <MapPin
+                  className={`h-4 w-4 fill-current ${isLocating ? "animate-pulse" : ""}`}
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
+              </span>
+            </button>
           </div>
 
-          <div className="-mt-3 rounded-full bg-[#09152E]/90 backdrop-blur-md border border-white/15 px-3.5 py-1 text-[11px] sm:text-xs font-medium text-slate-100 shadow-lg whitespace-nowrap">
+          <div className="-mt-3 rounded-full bg-[#09152E]/90 backdrop-blur-md border border-white/15 px-3.5 py-1 text-[11px] sm:text-xs font-medium text-slate-100 shadow-lg whitespace-nowrap pointer-events-none">
             {coordsLabel}
           </div>
         </div>

@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  fetchPopularCitiesWeather,
+  fetchPopularCitiesForLocation,
   fetchWeatherByCity,
   fetchWeatherByCoords,
-  POPULAR_CITY_QUERIES,
+  getCountryDisplayName,
   searchCitySuggestions,
 } from "@/services/weatherService";
 import { DEFAULT_POPULAR_CITIES } from "@/components/PopularCitiesCard";
@@ -51,75 +51,104 @@ export function useWeatherDashboard(initialCity = "Mumbai") {
   const [isSearchingSuggestions, setIsSearchingSuggestions] = useState(false);
 
   const activeRequestRef = useRef(null);
+  const popularRequestRef = useRef(null);
+  const lastPopularKeyRef = useRef("");
   const lastTargetRef = useRef({ type: "city", city: initialCity });
 
-  const executeFetch = useCallback(async (target, targetUnits) => {
-    activeRequestRef.current?.abort();
-    const controller = new AbortController();
-    activeRequestRef.current = controller;
-
-    lastTargetRef.current = target;
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const bundle =
-        target.type === "coords"
-          ? await fetchWeatherByCoords(
-              target.lat,
-              target.lon,
-              targetUnits,
-              controller.signal
-            )
-          : await fetchWeatherByCity(target.city, targetUnits, controller.signal);
-
-      if (!controller.signal.aborted) {
-        setWeatherBundle(bundle);
-        setHasLoadedOnce(true);
+  const loadPopularCities = useCallback(
+    async ({ country, lat, lon }, targetUnits, force = false) => {
+      const cacheKey = `${country || ""}:${targetUnits}`;
+      if (!force && lastPopularKeyRef.current === cacheKey) {
+        return;
       }
-    } catch (err) {
-      if (err?.name === "AbortError") return;
-      setError(
-        err?.message || "Unable to fetch weather data. Please try again."
-      );
-    } finally {
-      if (!controller.signal.aborted) {
-        setIsLoading(false);
-      }
-    }
-  }, []);
 
-  const loadPopularCities = useCallback(async (targetUnits, signal) => {
-    setIsPopularLoading(true);
-    try {
-      const list = await fetchPopularCitiesWeather(
-        POPULAR_CITY_QUERIES,
-        targetUnits,
-        signal
-      );
-      if (list.length > 0 && !signal?.aborted) {
-        setPopularCities(list);
+      popularRequestRef.current?.abort();
+      const controller = new AbortController();
+      popularRequestRef.current = controller;
+
+      setIsPopularLoading(true);
+      try {
+        const list = await fetchPopularCitiesForLocation(
+          { country, lat, lon },
+          targetUnits,
+          controller.signal
+        );
+        if (list.length > 0 && !controller.signal.aborted) {
+          setPopularCities(list);
+          lastPopularKeyRef.current = cacheKey;
+        }
+      } catch {
+        // Keep existing popular cities list on background error
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsPopularLoading(false);
+        }
       }
-    } catch {
-      // Keep existing popular cities list on background error
-    } finally {
-      if (!signal?.aborted) {
-        setIsPopularLoading(false);
+    },
+    []
+  );
+
+  const executeFetch = useCallback(
+    async (target, targetUnits, forcePopular = false) => {
+      activeRequestRef.current?.abort();
+      const controller = new AbortController();
+      activeRequestRef.current = controller;
+
+      lastTargetRef.current = target;
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const bundle =
+          target.type === "coords"
+            ? await fetchWeatherByCoords(
+                target.lat,
+                target.lon,
+                targetUnits,
+                controller.signal
+              )
+            : await fetchWeatherByCity(
+                target.city,
+                targetUnits,
+                controller.signal
+              );
+
+        if (!controller.signal.aborted) {
+          setWeatherBundle(bundle);
+          setHasLoadedOnce(true);
+          loadPopularCities(
+            {
+              country: bundle.current.country,
+              lat: bundle.current.lat,
+              lon: bundle.current.lon,
+            },
+            targetUnits,
+            forcePopular
+          );
+        }
+      } catch (err) {
+        if (err?.name === "AbortError") return;
+        setError(
+          err?.message || "Unable to fetch weather data. Please try again."
+        );
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
       }
-    }
-  }, []);
+    },
+    [loadPopularCities]
+  );
 
   // Initial load & unit preference changes
   useEffect(() => {
-    const controller = new AbortController();
     executeFetch(lastTargetRef.current, units);
-    loadPopularCities(units, controller.signal);
 
     return () => {
-      controller.abort();
       activeRequestRef.current?.abort();
+      popularRequestRef.current?.abort();
     };
-  }, [units, executeFetch, loadPopularCities]);
+  }, [units, executeFetch]);
 
   // Debounced search autocomplete suggestions
   useEffect(() => {
@@ -194,24 +223,27 @@ export function useWeatherDashboard(initialCity = "Mumbai") {
         setIsLocating(false);
         const msg =
           geoError.code === geoError.PERMISSION_DENIED
-            ? "Location access denied. Please allow GPS permissions or search by city."
+            ? "Location access denied. Please allow GPS permission in your browser site settings and try again."
             : "Unable to determine your current GPS location.";
         setError(msg);
       },
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
     );
   }, [loadByCoords]);
 
   const retryLastRequest = useCallback(() => {
-    executeFetch(lastTargetRef.current, units);
-    loadPopularCities(units);
-  }, [executeFetch, loadPopularCities, units]);
+    executeFetch(lastTargetRef.current, units, true);
+  }, [executeFetch, units]);
+
+  const popularRegionLabel =
+    getCountryDisplayName(weatherBundle.current.country) || "India";
 
   return {
     units,
     setUnits,
     weatherBundle,
     popularCities,
+    popularRegionLabel,
     isLoading,
     isPopularLoading,
     hasLoadedOnce,

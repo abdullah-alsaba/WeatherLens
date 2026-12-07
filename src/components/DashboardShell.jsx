@@ -31,6 +31,7 @@ export default function DashboardShell() {
     setUnits,
     weatherBundle,
     popularCities,
+    popularRegionLabel,
     isLoading,
     isPopularLoading,
     hasLoadedOnce,
@@ -240,12 +241,13 @@ export default function DashboardShell() {
                   activeNav === "locations" ? "ring-1 ring-sky-400/45" : ""
                 }`}
               >
-                {isPopularLoading && !hasLoadedOnce ? (
+                {isPopularLoading ? (
                   <PopularCitiesSkeleton />
                 ) : (
                   <PopularCitiesCard
                     cities={popularCities}
                     selectedCity={weatherBundle.current.city}
+                    regionLabel={popularRegionLabel}
                     onSelectCity={handleSelectPopularCity}
                   />
                 )}
