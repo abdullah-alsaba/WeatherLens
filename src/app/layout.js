@@ -56,9 +56,7 @@ export const metadata = {
     images: ["/WeatherLens — Desktop.png"],
   },
   icons: {
-    icon: "/icon.svg",
-    shortcut: "/favicon.ico",
-    apple: "/apple-icon.png",
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
   },
   robots: {
     index: true,

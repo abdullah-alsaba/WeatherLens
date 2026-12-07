@@ -152,7 +152,7 @@ export default function TopHeader({
               id={listboxId}
               role="listbox"
               aria-label="Location search suggestions"
-              className="absolute left-0 right-0 top-full mt-2 rounded-2xl glass-rail p-1.5 shadow-2xl z-40"
+              className="absolute left-0 right-0 top-full mt-2 rounded-2xl bg-[#08132B]/95 backdrop-blur-xl border border-white/20 p-1.5 shadow-[0_24px_56px_rgba(2,6,23,0.92)] z-40"
             >
               {isSearchingSuggestions && suggestions.length === 0 ? (
                 <p className="px-3 py-2.5 text-xs text-slate-400">
