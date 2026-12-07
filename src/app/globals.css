@@ -1,26 +1,138 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas-deep: #060e1f;
+  --color-canvas-mid: #0b1833;
+  --color-canvas-glow: #143266;
+  --color-accent-sky: #38bdf8;
+  --color-accent-amber: #fbbf24;
 }
 
-@media (prefers-color-scheme: dark) {
+:root {
+  color-scheme: dark;
+
+  --in-oklab: ;
+  --bg-canvas: #071124;
+  --bg-gradient-start: #071022;
+  --bg-gradient-mid: #0a1834;
+  --bg-gradient-end: #0f2550;
+
+  --glass-bg: rgba(15, 29, 58, 0.45);
+  --glass-bg-elevated: rgba(255, 255, 255, 0.08);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-border-strong: rgba(255, 255, 255, 0.2);
+  --glass-highlight: rgba(255, 255, 255, 0.08);
+
+  --scrollbar-track: rgba(7, 17, 36, 0.6);
+  --scrollbar-thumb: rgba(148, 163, 184, 0.35);
+
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --in-oklab: in oklab;
   }
 }
 
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 9999px;
+  }
+}
+
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  max-width: 100%;
+  overflow-x: clip;
+  background-color: var(--bg-canvas);
+}
+
+/* Deep blue atmospheric canvas matching the WeatherLens backdrop */
+.weatherlens-canvas {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(
+      62% 55% at 88% 10%,
+      rgba(37, 99, 235, 0.28) 0%,
+      rgba(29, 78, 216, 0.08) 48%,
+      transparent 75%
+    ),
+    radial-gradient(
+      48% 48% at 15% 88%,
+      rgba(14, 116, 144, 0.16) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      55% 45% at 82% 85%,
+      rgba(30, 64, 175, 0.22) 0%,
+      transparent 72%
+    ),
+    linear-gradient(
+      145deg var(--in-oklab),
+      var(--bg-gradient-start) 0%,
+      var(--bg-gradient-mid) 52%,
+      var(--bg-gradient-end) 100%
+    );
+  background-attachment: fixed;
+}
+
+/* Primary Bento glass card surface */
+.glass-card {
+  background: linear-gradient(
+    180deg var(--in-oklab),
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(255, 255, 255, 0.03) 100%
+  );
+  background-color: var(--glass-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-highlight),
+    0 20px 45px -20px rgba(2, 6, 23, 0.75);
+}
+
+/* Elevated sidebar / bottom nav / pill glass surface */
+.glass-rail {
+  background: linear-gradient(
+    180deg var(--in-oklab),
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  background-color: rgba(15, 29, 58, 0.55);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
+    0 24px 50px -20px rgba(2, 6, 23, 0.8);
+}
+
+/* Compact glass pills (badges, search input, active row highlights) */
+.glass-pill {
+  background-color: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border-strong);
+}
+
+/* Subtle custom focus ring for keyboard navigation */
+.glass-focus:focus-visible {
+  outline: 2px solid rgba(56, 189, 248, 0.8);
+  outline-offset: 2px;
 }
