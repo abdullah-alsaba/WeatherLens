@@ -84,20 +84,20 @@ export default function CurrentWeatherCard({ weather = DEFAULT_CURRENT_WEATHER }
           </h1>
         </div>
 
-        <span className="shrink-0 inline-flex items-center rounded-full bg-sky-500/15 border border-sky-400/35 px-3 py-1 text-xs font-medium text-sky-300 whitespace-nowrap">
+        <span className="shrink-0 inline-flex items-center rounded-full bg-sky-500/15 border border-sky-400/35 px-3 py-1 text-xs font-medium text-sky-300 whitespace-nowrap max-w-[140px] truncate">
           {conditionLabel}
         </span>
       </div>
 
       {/* Hero Temperature + 3D Weather Icon */}
-      <div className="my-5 sm:my-6 flex items-center justify-between gap-3">
-        <div className="text-[54px] sm:text-[64px] font-light tracking-tight leading-none text-white tabular-nums">
+      <div className="my-5 sm:my-6 flex items-center justify-between gap-2 sm:gap-3">
+        <div className="text-[48px] min-[400px]:text-[54px] sm:text-[64px] font-light tracking-tight leading-none text-white tabular-nums">
           {Math.round(temperature)}°{unit}
         </div>
 
         <Weather3DIcon
           condition={conditionType}
-          className="h-24 w-24 sm:h-28 sm:w-28 shrink-0"
+          className="h-20 w-20 min-[400px]:h-24 min-[400px]:w-24 sm:h-28 sm:w-28 shrink-0"
         />
       </div>
 

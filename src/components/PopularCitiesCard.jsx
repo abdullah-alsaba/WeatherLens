@@ -49,7 +49,7 @@ export default function PopularCitiesCard({
   return (
     <section
       aria-labelledby="popular-cities-heading"
-      className="lg:col-span-4 rounded-3xl glass-card p-5 sm:p-6 flex flex-col justify-between gap-4 min-h-[268px]"
+      className="lg:col-span-4 flex-1 rounded-3xl glass-card p-5 sm:p-6 flex flex-col justify-between gap-4 min-h-[268px]"
     >
       {/* Header */}
       <div className="flex items-center justify-between gap-3">

@@ -21,7 +21,7 @@ export default function WeatherMapCard({
   return (
     <section
       aria-labelledby="weather-map-heading"
-      className="lg:col-span-4 rounded-3xl glass-card p-5 sm:p-6 flex flex-col gap-3.5 min-h-[268px]"
+      className="lg:col-span-4 flex-1 rounded-3xl glass-card p-5 sm:p-6 flex flex-col gap-3.5 min-h-[268px]"
     >
       {/* Header Row */}
       <div className="flex items-center justify-between gap-3">

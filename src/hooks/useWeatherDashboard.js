@@ -41,6 +41,8 @@ export function useWeatherDashboard(initialCity = "Mumbai") {
   const [weatherBundle, setWeatherBundle] = useState(INITIAL_BUNDLE);
   const [popularCities, setPopularCities] = useState(DEFAULT_POPULAR_CITIES);
   const [isLoading, setIsLoading] = useState(true);
+  const [isPopularLoading, setIsPopularLoading] = useState(true);
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
   const [error, setError] = useState(null);
 
@@ -73,6 +75,7 @@ export function useWeatherDashboard(initialCity = "Mumbai") {
 
       if (!controller.signal.aborted) {
         setWeatherBundle(bundle);
+        setHasLoadedOnce(true);
       }
     } catch (err) {
       if (err?.name === "AbortError") return;
@@ -87,6 +90,7 @@ export function useWeatherDashboard(initialCity = "Mumbai") {
   }, []);
 
   const loadPopularCities = useCallback(async (targetUnits, signal) => {
+    setIsPopularLoading(true);
     try {
       const list = await fetchPopularCitiesWeather(
         POPULAR_CITY_QUERIES,
@@ -98,6 +102,10 @@ export function useWeatherDashboard(initialCity = "Mumbai") {
       }
     } catch {
       // Keep existing popular cities list on background error
+    } finally {
+      if (!signal?.aborted) {
+        setIsPopularLoading(false);
+      }
     }
   }, []);
 
@@ -205,8 +213,11 @@ export function useWeatherDashboard(initialCity = "Mumbai") {
     weatherBundle,
     popularCities,
     isLoading,
+    isPopularLoading,
+    hasLoadedOnce,
     isLocating,
     error,
+    dismissError: () => setError(null),
     searchQuery,
     setSearchQuery,
     suggestions: visibleSuggestions,
