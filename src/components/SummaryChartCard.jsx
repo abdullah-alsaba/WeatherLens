@@ -65,6 +65,15 @@ export const DEFAULT_ATMOSPHERE_DETAILS = [
   { id: "direction", label: "Wind Dir", value: "SW (225°)", icon: Compass },
 ];
 
+const DETAIL_ICON_MAP = {
+  "feels-like": Thermometer,
+  pressure: Gauge,
+  visibility: Eye,
+  "wind-dir": Wind,
+  clouds: Cloud,
+  direction: Compass,
+};
+
 const TABS = [
   { id: "summary", label: "Summary", mobileVisible: true },
   { id: "hourly", label: "Hourly", mobileVisible: true },
@@ -383,20 +392,23 @@ export default function SummaryChartCard({
           aria-labelledby={detailsTabId}
           className="grid grid-cols-2 sm:grid-cols-3 gap-3 flex-1 items-center py-2"
         >
-          {details.map(({ id, label, value, icon: Icon }) => (
-            <div
-              key={id}
-              className="rounded-2xl bg-white/[0.05] border border-white/10 p-4 flex flex-col gap-1.5"
-            >
-              <div className="flex items-center gap-2 text-slate-400">
-                <Icon className="h-4 w-4 text-sky-400" strokeWidth={1.75} aria-hidden="true" />
-                <span className="text-xs font-medium">{label}</span>
+          {details.map(({ id, label, value, icon }) => {
+            const DetailIcon = icon || DETAIL_ICON_MAP[id] || Cloud;
+            return (
+              <div
+                key={id}
+                className="rounded-2xl bg-white/[0.05] border border-white/10 p-4 flex flex-col gap-1.5"
+              >
+                <div className="flex items-center gap-2 text-slate-400">
+                  <DetailIcon className="h-4 w-4 text-sky-400" strokeWidth={1.75} aria-hidden="true" />
+                  <span className="text-xs font-medium">{label}</span>
+                </div>
+                <span className="text-base sm:text-lg font-semibold text-white tabular-nums">
+                  {value}
+                </span>
               </div>
-              <span className="text-base sm:text-lg font-semibold text-white tabular-nums">
-                {value}
-              </span>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </section>
