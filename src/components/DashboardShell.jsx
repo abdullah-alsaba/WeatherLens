@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import CurrentWeatherCard from "./CurrentWeatherCard";
+import ForecastCard from "./ForecastCard";
 import PopularCitiesCard from "./PopularCitiesCard";
 import SidebarNav from "./SidebarNav";
 import TopHeader from "./TopHeader";
@@ -54,12 +55,8 @@ export default function DashboardShell() {
               onSelectCity={(city) => setSelectedCity(city.name)}
             />
 
-            {/* Section 6 placeholder: 7-Day Forecast Card */}
-            <section className="lg:col-span-4 rounded-3xl glass-card p-6 min-h-[300px] flex items-center justify-center">
-              <p className="text-sm text-slate-300 text-center">
-                7-Day Forecast Card (Section 6)
-              </p>
-            </section>
+            {/* Section 6: 7-Day Forecast Card */}
+            <ForecastCard />
 
             {/* Section 7 placeholder: Summary Chart Card */}
             <section className="lg:col-span-8 rounded-3xl glass-card p-6 min-h-[300px] flex items-center justify-center">
