@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import CurrentWeatherCard from "./CurrentWeatherCard";
+import PopularCitiesCard from "./PopularCitiesCard";
 import SidebarNav from "./SidebarNav";
 import TopHeader from "./TopHeader";
 
@@ -9,6 +10,7 @@ export default function DashboardShell() {
   const [activeNav, setActiveNav] = useState("dashboard");
   const [searchQuery, setSearchQuery] = useState("");
   const [hasNotifications, setHasNotifications] = useState(true);
+  const [selectedCity, setSelectedCity] = useState("Mumbai");
 
   const handleSearchSubmit = (query) => {
     if (!query) return;
@@ -49,12 +51,11 @@ export default function DashboardShell() {
               </p>
             </section>
 
-            {/* Section 4 placeholder: Popular Cities List */}
-            <section className="lg:col-span-4 rounded-3xl glass-card p-6 min-h-[260px] flex items-center justify-center">
-              <p className="text-sm text-slate-300 text-center">
-                Popular Cities List (Section 4)
-              </p>
-            </section>
+            {/* Section 4: Popular Cities List */}
+            <PopularCitiesCard
+              selectedCity={selectedCity}
+              onSelectCity={(city) => setSelectedCity(city.name)}
+            />
 
             {/* Section 6 placeholder: 7-Day Forecast Card */}
             <section className="lg:col-span-4 rounded-3xl glass-card p-6 min-h-[300px] flex items-center justify-center">
