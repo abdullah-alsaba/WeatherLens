@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import CurrentWeatherCard from "./CurrentWeatherCard";
 import SidebarNav from "./SidebarNav";
 import TopHeader from "./TopHeader";
 
@@ -38,12 +39,8 @@ export default function DashboardShell() {
 
           {/* Bento Grid Content Area */}
           <main className="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
-            {/* Section 3 placeholder: Current Weather Card */}
-            <section className="lg:col-span-4 rounded-3xl glass-card p-6 min-h-[260px] flex items-center justify-center">
-              <p className="text-sm text-slate-300 text-center">
-                Current Weather Card (Section 3)
-              </p>
-            </section>
+            {/* Section 3: Current Weather Card */}
+            <CurrentWeatherCard />
 
             {/* Section 5 placeholder: Weather Map / GPS Card */}
             <section className="lg:col-span-4 rounded-3xl glass-card p-6 min-h-[260px] flex items-center justify-center">
