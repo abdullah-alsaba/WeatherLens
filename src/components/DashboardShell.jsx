@@ -5,6 +5,7 @@ import CurrentWeatherCard from "./CurrentWeatherCard";
 import PopularCitiesCard from "./PopularCitiesCard";
 import SidebarNav from "./SidebarNav";
 import TopHeader from "./TopHeader";
+import WeatherMapCard from "./WeatherMapCard";
 
 export default function DashboardShell() {
   const [activeNav, setActiveNav] = useState("dashboard");
@@ -44,12 +45,8 @@ export default function DashboardShell() {
             {/* Section 3: Current Weather Card */}
             <CurrentWeatherCard />
 
-            {/* Section 5 placeholder: Weather Map / GPS Card */}
-            <section className="lg:col-span-4 rounded-3xl glass-card p-6 min-h-[260px] flex items-center justify-center">
-              <p className="text-sm text-slate-300 text-center">
-                Weather Map Card (Section 5)
-              </p>
-            </section>
+            {/* Section 5: Weather Map / GPS Card */}
+            <WeatherMapCard city={selectedCity} />
 
             {/* Section 4: Popular Cities List */}
             <PopularCitiesCard
